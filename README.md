@@ -9,3 +9,8 @@
 افتح المجلد في Android Studio ثم: Build > Build APK(s).
 
 الأسئلة والتصميم كلها في app/src/main/assets/index.html — عدّلها وأعد البناء.
+
+## مفتاح التوقيع
+- الملف `keystore/majlis.p12` هو مفتاح التوقيع الثابت للتطبيق، ومحمي بكلمة سر.
+- كلمة السر محفوظة في GitHub كسرّ باسم `KEYSTORE_PASSWORD` (Settings ← Secrets and variables ← Actions).
+- بدون كلمة السر لا يمكن استخدام المفتاح. احتفظ بنسخة منها في مكان آمن، ولا تنشرها.
