@@ -797,7 +797,7 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 const PTS={1:100,2:150,3:200},KEYS=["أ","ب","ج","د"],COLORS=["#e9b94e","#5cc8e0","#e0675c","#9be07a","#c79bff","#ff9f5c","#7fd6c2","#f2a7c8"];
 const CODE_CH="ABCDEFGHJKMNPQRSTUVWXYZ23456789",genCode=()=>Array.from({length:4},()=>CODE_CH[Math.random()*CODE_CH.length|0]).join("");
 const scoreFor=(d,ms,dur)=>PTS[d]+Math.round(50*Math.max(0,1-ms/(dur*1000)));
-let OID=st0.get("mq-oid","");if(!/^[a-z0-9]{12}$/.test(OID)){OID=Array.from({length:12},()=>"abcdefghijklmnopqrstuvwxyz0123456789"[Math.random()*36|0]).join("");st0.set("mq-oid",OID)}
+let OID="";try{OID=sessionStorage.getItem("mq-oid")||""}catch(e){}if(!/^[a-z0-9]{12}$/.test(OID)){OID=Array.from({length:12},()=>"abcdefghijklmnopqrstuvwxyz0123456789"[Math.random()*36|0]).join("");try{sessionStorage.setItem("mq-oid",OID)}catch(e){}}
 const O=Object.assign({nick:"",n:10,dur:20},st0.get("mq-online",{}));const saveO=()=>st0.set("mq-online",{nick:O.nick,n:O.n,dur:O.dur});
 const toast=m=>{const b=$("oToast");b.innerHTML="";const t=document.createElement("div");t.className="otoast";t.textContent=m;b.appendChild(t);clearTimeout(toast.h);toast.h=setTimeout(()=>t.remove(),2600)};
 
