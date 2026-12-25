@@ -88,6 +88,7 @@ h1,h2,.kufi{font-family:Almarai,"Noto Sans Arabic",system-ui,sans-serif;font-wei
     <div class="lbl">مميزات الجولة</div>
     <div class="toggles" id="toggles"></div>
     <button class="go" id="startBtn">ابدأ المسابقة</button>
+    <button class="go" id="onlineBtn" style="margin-top:12px;background:linear-gradient(180deg,#2f6b52,#1f4a39);color:var(--gold2);box-shadow:0 6px 0 #0f2a1f;border:1px solid var(--gold)">🌐 العب أونلاين: كل واحد من جواله</button>
     <ul class="rules">
       <li>سهل 100 · متوسط 150 · صعب 200 نقطة + مكافأة سرعة حتى 50</li>
       <li>ثلاث إجابات صحيحة متتالية = +50 مكافأة "شعلة"</li>
@@ -654,12 +655,291 @@ function results(){
   $("stats").innerHTML=r.map(t=>`<div class="st" style="--c:${t.c}"><b>${esc(t.name)}</b><span>الدقة<em>${t.tot?Math.round(t.ok/t.tot*100):0}%</em></span><span>أطول شعلة<em>${t.best}</em></span><span>الأختام<em>${t.crown?"👑":t.seals+"/4"}</em></span><span>أسرع إجابة<em>${t.fast==null?"—":t.fast.toFixed(1)+"ث"}</em></span></div>`).join("");
   SND.win();burst(220);setTimeout(()=>burst(160),700);
 }
-$("startBtn").onclick=start;$("againBtn").onclick=start;$("homeBtn").onclick=()=>{renderSetup();show("setup")};
+$("startBtn").onclick=start;
+window.MQ={get RAW(){return RAW},S,CATS,SND,esc,msPlay:(k,v)=>msPlay(k,v),burst:n=>burst(n),vib:p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}},
+  tgName:()=>{try{const w=tgApp(),u=w&&w.initDataUnsafe&&w.initDataUnsafe.user;return u&&u.first_name?u.first_name.slice(0,16):""}catch(e){return""}},
+  tgStart:()=>{try{const w=tgApp();return w&&w.initDataUnsafe&&w.initDataUnsafe.start_param||""}catch(e){return""}},
+  joinUrl:c=>(/^https?:/.test(location.protocol)?location.origin+location.pathname:"https://mohammedsaud-bot.github.io/majlis-quiz/")+"?room="+c};
+$("onlineBtn").onclick=()=>MQ.openOnline&&MQ.openOnline();$("againBtn").onclick=start;$("homeBtn").onclick=()=>{renderSetup();show("setup")};
 $("muteBtn").onclick=()=>{muted=!muted;$("muteBtn").textContent=muted?"✕♪":"♪";$("muteBtn").setAttribute("aria-label",muted?"تشغيل الصوت":"كتم الصوت")};
 $("pauseBtn").onclick=()=>{if(!G||G.phase=="done")return;G.paused=!G.paused;$("pauseBtn").textContent=G.paused?"▶":"II";$("qcard").style.filter=G.paused?"blur(8px)":"";$("opts").style.visibility=G.paused?"hidden":""};
 $("quitBtn").onclick=()=>{const ov=$("ov");ov.classList.remove("hide");ov.innerHTML=`<div class="modal"><h3>إنهاء المسابقة؟</h3><p>ستُعرض النتائج الحالية.</p><div class="seg"><button id="qy">نعم، أنهِ</button><button id="qn">متابعة</button></div></div>`;G.paused=true;$("qy").onclick=()=>{ov.classList.add("hide");results()};$("qn").onclick=()=>{ov.classList.add("hide");G.paused=false}};
 addEventListener("keydown",e=>{if($("game").classList.contains("hide")||e.target.tagName=="INPUT")return;const n="1234".indexOf(e.key);if(n>=0&&G.phase!="done"){const b=$("opts").children[n];b&&!b.disabled&&answer(+b.dataset.k)}if(e.key==" "&&G.phase=="done"){e.preventDefault();next()}});
 }
 </script>
+<style>
+#online .ocard{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:22px 16px;margin-top:16px;box-shadow:0 18px 44px #0007}
+#online h2{font-size:clamp(28px,7vw,40px);color:var(--gold2);text-align:center;margin:8px 0 4px}
+#online .sub{color:var(--mute);text-align:center;margin:0}
+#online .lbl{font-weight:800;margin:16px 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#online .lbl small{color:var(--mute);font-weight:400}
+#online .fld{width:100%;min-height:50px;border-radius:14px;background:#0b1c16;border:1px solid var(--line);padding:0 14px;font:17px Almarai,"Noto Sans Arabic",sans-serif;color:var(--ink)}
+#online .obtn{min-height:52px;padding:0 22px;border-radius:16px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1b1407;font:800 18px Almarai,"Noto Sans Arabic",sans-serif;box-shadow:0 5px 0 #9c7426;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#online .obtn:active{transform:translateY(3px);box-shadow:0 2px 0 #9c7426}
+#online .obtn:disabled{opacity:.45;transform:none}
+#online .obtn.gh{background:#0f241c;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+#online .full{width:100%}
+#online .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#online .mode{display:flex;gap:12px;align-items:center;text-align:start;padding:14px;border-radius:18px;background:#0f241c;border:1px solid var(--line);min-height:76px;width:100%}
+#online .mode b{display:block;font-size:18px}#online .mode span{color:var(--mute);font-size:14px}
+#online .ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#0b1c16;border:1px solid var(--gold);color:var(--gold2);font-weight:800;font-size:20px}
+#online .code{font:800 clamp(46px,14vw,66px)/1 Almarai,monospace;letter-spacing:.18em;color:var(--gold2);text-align:center;direction:ltr;padding:6px 0}
+#online .pls{display:grid;gap:8px;margin-top:12px}
+#online .pl{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#0f241c;border:1px solid var(--line)}
+#online .pl i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#111;flex:none}
+#online .pl .sc{margin-inline-start:auto;font-weight:800;color:var(--gold2)}
+#online .pl.me{border-color:var(--gold)}#online .pl small{color:var(--mute)}
+#online .pl.off{opacity:.45}
+#online .qbar{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+#online .qbar .bar{flex:1;height:8px;border-radius:4px;background:#0f241c;overflow:hidden}#online .qbar .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .2s linear}
+#online .qbar .t{font:800 24px Almarai;width:40px;text-align:center}
+#online .qt{font-size:clamp(21px,5vw,27px);text-align:center;margin:8px 0 16px;line-height:1.4;text-wrap:balance}
+#online .tgs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#online .tg{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:#0b1c16;border:1px solid var(--line)}
+#online .ops{display:grid;gap:10px}@media(min-width:640px){#online .ops{grid-template-columns:1fr 1fr}}
+#online .oop{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:16px;border:2px solid var(--line);background:#0f241c;text-align:start;font-weight:700;font-size:18px;color:var(--ink);width:100%}
+#online .oop .k{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#0b1c16;border:1px solid var(--gold);color:var(--gold2)}
+#online .oop.sel{border-color:var(--gold);background:#3a3014}#online .oop.ok{border-color:var(--ok);background:#1d4a31}#online .oop.no{border-color:var(--bad);background:#4a1f1c}
+#online .oop .who{margin-inline-start:auto;font-size:13px;color:var(--mute);font-weight:400}
+#online .wait{margin-top:12px;text-align:center;color:var(--mute)}
+#online .pod{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:22px 0}
+#online .pd{flex:1;max-width:150px;text-align:center}#online .pd .blk{border-radius:14px 14px 4px 4px;display:grid;place-items:center;font:800 30px Almarai;color:#111;box-shadow:inset 0 -8px 0 #0003}
+#online .net{font-size:13px;text-align:center;margin-top:8px;color:var(--mute)}#online .net.bad{color:var(--bad)}
+#online .flash{position:fixed;inset:0;z-index:17;pointer-events:none;opacity:0}
+#online .flash.ok{background:radial-gradient(ellipse at 50% 40%,#4fbf7a55,transparent 70%);animation:ofl .9s ease-out}
+#online .flash.no{box-shadow:inset 0 0 120px #e0574d99;animation:ofl .8s ease-out}
+@keyframes ofl{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+#online .shake{animation:oshk .45s}@keyframes oshk{20%{transform:translateX(9px)}40%{transform:translateX(-8px)}60%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+#online .pulse{animation:opls .6s}@keyframes opls{40%{transform:scale(1.025)}}
+.orx{position:fixed;inset-inline:0;bottom:12px;z-index:19;display:flex;justify-content:center;gap:8px;padding:8px;pointer-events:none}
+.orx button{pointer-events:auto;width:52px;height:52px;border-radius:50%;background:#0b1c16e6;border:1px solid var(--line);font-size:24px;display:grid;place-items:center;box-shadow:0 6px 16px #0008}
+.orx button:disabled{opacity:.45}
+.orxl{position:fixed;inset:0;z-index:18;pointer-events:none;overflow:hidden}
+.orxf{position:absolute;bottom:90px;display:flex;flex-direction:column;align-items:center;gap:2px;animation:orxup 2.4s ease-out forwards}
+.orxf b{font-size:40px;line-height:1;filter:drop-shadow(0 4px 8px #0009)}
+.orxf span{font-size:13px;font-weight:700;background:#0b1c16d9;border:1px solid var(--line);border-radius:999px;padding:1px 10px;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.orxf.me span{border-color:var(--gold);color:var(--gold2)}
+@keyframes orxup{0%{transform:translateY(0) scale(.5);opacity:0}12%{transform:translateY(-20px) scale(1.15);opacity:1}70%{opacity:1}100%{transform:translateY(-320px);opacity:0}}
+.otoast{position:fixed;inset-inline:16px;bottom:84px;z-index:30;margin:auto;max-width:420px;background:#0b1c16;border:1px solid var(--gold);border-radius:14px;padding:12px 16px;text-align:center;font-weight:700;box-shadow:0 12px 30px #000a;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){#online .flash,#online .shake,#online .pulse,.orxf{animation:none!important}}
+body.oinroom{padding-bottom:80px}
+</style>
+<main class="wrap hide" id="online">
+  <section id="oHome">
+    <h2>العب أونلاين</h2>
+    <p class="sub">سوّ مجلساً، وشارك الكود، وكل واحد يجاوب من جواله.</p>
+    <div class="ocard">
+      <label class="lbl" for="oNick">اسمك في المجلس</label>
+      <input class="fld" id="oNick" maxlength="16" placeholder="مثلاً: أبو سعود" autocomplete="nickname">
+      <div class="lbl">كيف تبي تلعب؟</div>
+      <div style="display:grid;gap:10px">
+        <button class="mode" id="oHost"><span class="ic">+</span><div><b>سوّ مجلس جديد</b><span>تصير المضيف وتعطي ربعك كود الدخول</span></div></button>
+        <div class="mode" style="display:block">
+          <div class="row"><span class="ic">#</span><div style="flex:1"><b>ادخل مجلس بكود</b><span>اكتب الكود اللي عطاك إياه المضيف</span></div></div>
+          <div class="row" style="margin-top:10px"><input class="fld" id="oCode" maxlength="4" placeholder="K7QA" style="flex:1;direction:ltr;text-align:center;text-transform:uppercase;letter-spacing:.2em" aria-label="كود المجلس"><button class="obtn" id="oJoin" style="min-height:50px">ادخل</button></div>
+        </div>
+      </div>
+      <p class="net" id="oSrv"></p>
+    </div>
+    <button class="obtn gh full" id="oBack" style="margin-top:14px">رجوع للعب على جهاز واحد</button>
+  </section>
+  <section id="oLobby" class="hide">
+    <div class="ocard" style="text-align:center">
+      <div style="color:var(--mute)">كود المجلس</div>
+      <div class="code" id="oLCode">----</div>
+      <div class="row" style="justify-content:center"><button class="obtn gh" id="oShare" style="min-height:44px">شارك رابط الدخول</button></div>
+      <div class="lbl" style="justify-content:center">اللاعبون <small id="oLCount"></small></div>
+      <div class="pls" id="oLPlayers" style="text-align:start"></div>
+      <div id="oHostCtl">
+        <div class="lbl">عدد الأسئلة</div><div class="seg" id="oSN"></div>
+        <div class="lbl">وقت السؤال</div><div class="seg" id="oST"></div>
+        <p style="color:var(--mute);font-size:14px;margin:12px 0 0">الفئات نفس اللي اخترتها في الإعدادات (<span id="oPoolN"></span> سؤال).</p>
+        <button class="obtn full" id="oStart" style="margin-top:16px">ابدأ المسابقة</button>
+      </div>
+      <p style="color:var(--mute)" id="oLWait"></p>
+      <button class="obtn gh" id="oLeave1" style="margin-top:8px;min-height:44px">اطلع من المجلس</button>
+      <p class="net" id="oNet1"></p>
+    </div>
+  </section>
+  <section id="oGame" class="hide">
+    <div class="ocard" id="oGCard">
+      <div class="qbar"><span style="font-weight:800" id="oGN"></span><span class="bar"><i id="oGBar"></i></span><span class="t" id="oGT"></span></div>
+      <div class="tgs" id="oGTags"></div>
+      <h3 class="qt" id="oGQ"></h3>
+      <div class="ops" id="oGOpts"></div>
+      <div class="wait" id="oGWait"></div>
+    </div>
+    <div class="lbl">الترتيب</div>
+    <div class="pls" id="oGScores"></div>
+    <p class="net" id="oNet2"></p>
+  </section>
+  <section id="oEnd" class="hide">
+    <div class="ocard" style="text-align:center">
+      <h2 id="oETitle"></h2>
+      <div class="pod" id="oEPod"></div>
+      <div class="pls" id="oEList" style="text-align:start"></div>
+      <div class="row" style="justify-content:center;margin-top:16px"><button class="obtn" id="oAgain">جولة جديدة</button><button class="obtn gh" id="oLeave2">طلعة</button></div>
+    </div>
+  </section>
+  <div class="flash" id="oFlash"></div>
+</main>
+<div class="orxl" id="oRxL" aria-hidden="true"></div>
+<div class="orx hide" id="oRx" role="group" aria-label="تفاعلات سريعة"></div>
+<div id="oToast"></div>
+<script>
+{
+/* ================= اللعب الأونلاين ================= */
+// الخادم: Cloudflare Worker + Durable Object لكل غرفة (وسيط حضور فقط). المضيف مرجع الحالة ويحسب النقاط بتوقيته.
+const MQ=window.MQ,SERVER="wss://majlis-rooms.njo010om.workers.dev/room/";
+const $=id=>document.getElementById(id),esc=MQ.esc;
+const st0={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const PTS={1:100,2:150,3:200},KEYS=["أ","ب","ج","د"],COLORS=["#e9b94e","#5cc8e0","#e0675c","#9be07a","#c79bff","#ff9f5c","#7fd6c2","#f2a7c8"];
+const CODE_CH="ABCDEFGHJKMNPQRSTUVWXYZ23456789",genCode=()=>Array.from({length:4},()=>CODE_CH[Math.random()*CODE_CH.length|0]).join("");
+const scoreFor=(d,ms,dur)=>PTS[d]+Math.round(50*Math.max(0,1-ms/(dur*1000)));
+let OID=st0.get("mq-oid","");if(!/^[a-z0-9]{12}$/.test(OID)){OID=Array.from({length:12},()=>"abcdefghijklmnopqrstuvwxyz0123456789"[Math.random()*36|0]).join("");st0.set("mq-oid",OID)}
+const O=Object.assign({nick:"",n:10,dur:20},st0.get("mq-online",{}));const saveO=()=>st0.set("mq-online",{nick:O.nick,n:O.n,dur:O.dur});
+const toast=m=>{const b=$("oToast");b.innerHTML="";const t=document.createElement("div");t.className="otoast";t.textContent=m;b.appendChild(t);clearTimeout(toast.h);toast.h=setTimeout(()=>t.remove(),2600)};
+
+/* ---------- النقل: WebSocket بنفس واجهة الحضور ---------- */
+function connect(code,onPeers,onNet){
+  let ws=null,closed=false,tries=0,peers=[],mine={},ping=0,hi=false;
+  const R={peers:()=>peers,presence(p){Object.assign(mine,p);for(const k in p)if(p[k]===null)delete mine[k];if(ws&&ws.readyState==1)ws.send(JSON.stringify({t:"p",patch:p}))},leave(){closed=true;clearInterval(ping);try{ws&&ws.close(1000)}catch(e){}},ok:()=>ws&&ws.readyState==1};
+  const open=()=>{ws=new WebSocket(SERVER+code.toLowerCase()+"?id="+OID);
+    ws.onopen=()=>{tries=0;onNet(true);if(Object.keys(mine).length)ws.send(JSON.stringify({t:"p",patch:mine}));clearInterval(ping);ping=setInterval(()=>{try{ws.send('{"t":"ping"}')}catch(e){}},25000)};
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.t=="hi")hi=true;if(m.t=="full"){closed=true;toast("المجلس ممتلئ (12 لاعباً)");onNet(false,"full")}
+      if(m.t=="peers"&&Array.isArray(m.peers)){peers=m.peers.slice(0,12).map(p=>({peer:String(p.id),sameTab:p.id===OID,presence:p.presence&&typeof p.presence=="object"?p.presence:{}}));onPeers()}};
+    ws.onclose=()=>{clearInterval(ping);if(closed)return;onNet(false);if(tries<8){const d=Math.min(8000,700*Math.pow(1.7,tries++));setTimeout(()=>{if(!closed)open()},d)}else onNet(false,"gone")};
+    ws.onerror=()=>{}};
+  open();return R;
+}
+
+/* ---------- محرك المجلس ---------- */
+const G={role:null,R:null,code:"",st:null,qs:[],myAns:null,localStart:0,seen:{},tick:0,lastQi:-1,hostSeen:0};
+const me=()=>O.nick||"ضيف";
+function nickOk(){const v=($("oNick").value.trim()||O.nick||"").trim();if(!v){$("oNick").focus();toast("اكتب اسمك أول");return false}O.nick=v.slice(0,16);saveO();return true}
+function show(p){["oHome","oLobby","oGame","oEnd"].forEach(x=>$(x).classList.toggle("hide",x!=p))}
+function net(ok,why){const t=ok?"":why=="gone"?"انقطع الاتصال بالخادم. تأكد من النت وادخل من جديد.":why=="full"?"":"الاتصال ضعيف… نحاول نرجع";["oNet1","oNet2"].forEach(i=>{$(i).textContent=t;$(i).classList.toggle("bad",!ok)})}
+function pool(){return MQ.RAW.filter(q=>MQ.S.cats.includes(q.c))}
+function hostCreate(){
+  if(!nickOk())return;leave();G.role="host";G.code=genCode();G.myAns=null;
+  G.st={ph:"lobby",code:G.code,qi:-1,n:O.n,dur:O.dur,q:null,rev:null,sc:{},nm:{},hn:me(),hid:OID};
+  G.st.sc[OID]=0;G.st.nm[OID]=me();
+  G.R=connect(G.code,hostPeers,net);publish();show("oLobby");render();
+}
+function players(){
+  const L=[];(G.R?G.R.peers():[]).forEach(p=>{const pr=p.presence||{};if(p.sameTab){L.push({id:OID,nm:me(),a:G.myAns!=null&&G.st?{qi:G.st.qi,k:G.myAns}:null});return}
+    if(pr.role!="p")return;L.push({id:p.peer,nm:String(pr.nm||"لاعب").slice(0,16),a:pr.a&&typeof pr.a.qi=="number"?pr.a:null})});
+  if(!L.some(p=>p.id===OID))L.unshift({id:OID,nm:me(),a:G.myAns!=null&&G.st?{qi:G.st.qi,k:G.myAns}:null});
+  return L.slice(0,12);
+}
+function hostPeers(){if(G.role!="host")return;const L=players();let ch=false;
+  L.forEach(p=>{if(G.st.nm[p.id]!==p.nm){G.st.nm[p.id]=p.nm;ch=true}if(!(p.id in G.st.sc)){G.st.sc[p.id]=0;ch=true}});
+  const ids=new Set(L.map(p=>p.id));if(G.st.ph=="lobby")Object.keys(G.st.sc).forEach(id=>{if(!ids.has(id)){delete G.st.sc[id];delete G.st.nm[id];ch=true}});
+  G.online=ids;if(ch)publish();if(G.st.ph=="q")collect();checkRx();render()}
+function publish(){if(G.R)G.R.presence({role:"h",st:G.st});render()}
+function startGame(){const p=shuf(pool());if(p.length<G.st.n)return toast("الأسئلة في الفئات المختارة ما تكفي");
+  G.qs=p.slice(0,G.st.n).map(q=>{const o=shuf([0,1,2,3]);return{t:q.q,o:o.map(i=>q.a[i]),c:o.indexOf(0),cat:q.c,d:q.d,f:q.f||""}});
+  Object.keys(G.st.sc).forEach(k=>G.st.sc[k]=0);G.st.qi=-1;nextQ()}
+function nextQ(){G.st.qi++;G.myAns=null;
+  if(G.st.qi>=G.st.n){G.st.ph="end";G.st.q=null;G.st.rev=null;clearInterval(G.tick);publish();return}
+  const q=G.qs[G.st.qi];G.st.ph="q";G.st.rev=null;G.st.q={t:q.t,o:q.o,cat:q.cat,d:q.d};G.seen={};G.qStart=performance.now();G.localStart=Date.now();
+  clearInterval(G.tick);G.tick=setInterval(()=>{collect();renderTimer()},200);publish()}
+function collect(){if(G.role!="host"||G.st.ph!="q")return;const L=players(),el=performance.now()-G.qStart;
+  L.forEach(p=>{if(p.a&&p.a.qi===G.st.qi&&!(p.id in G.seen)&&p.a.k>=0&&p.a.k<4)G.seen[p.id]={k:p.a.k,ms:el}});
+  if(L.every(p=>p.id in G.seen)||el>=G.st.dur*1000)reveal();else render()}
+function reveal(){clearInterval(G.tick);const q=G.qs[G.st.qi],got={},gain={};
+  for(const id in G.seen){const s=G.seen[id];got[id]=s.k;if(s.k===q.c){const g=scoreFor(q.d,s.ms,G.st.dur);gain[id]=g;G.st.sc[id]=(G.st.sc[id]||0)+g}}
+  G.st.ph="rev";G.st.rev={k:q.c,got,gain,f:q.f.slice(0,160)};publish();clearTimeout(G.nx);G.nx=setTimeout(nextQ,4200)}
+function playerJoin(codeArg){
+  if(!nickOk())return;const code=(codeArg||$("oCode").value).trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(code))return toast("الكود 4 خانات");
+  leave();G.role="player";G.code=code;G.st=null;G.myAns=null;G.lastQi=-1;
+  G.R=connect(code,playerPeers,net);G.R.presence({role:"p",nm:me(),a:null});show("oLobby");render();
+  clearTimeout(G.miss);G.miss=setTimeout(()=>{if(G.role=="player"&&!G.st){toast("ما لقينا مجلساً بهذا الكود");leave();show("oHome")}},9000)}
+function playerPeers(){
+  const h=G.R.peers().find(p=>(p.presence||{}).role=="h");
+  if(!h){if(G.st&&G.st.ph!="end"){clearTimeout(G.hostGone);G.hostGone=setTimeout(()=>{const again=G.R&&G.R.peers().find(p=>(p.presence||{}).role=="h");if(!again&&G.role=="player"){toast("المضيف طلع من المجلس");leave();show("oHome")}},6000)}return}
+  clearTimeout(G.hostGone);const st=h.presence.st;if(!st||typeof st!="object")return;G.st=st;G.online=new Set(G.R.peers().map(p=>p.peer));
+  if(st.ph=="q"&&st.qi!==G.lastQi){G.lastQi=st.qi;G.myAns=null;G.localStart=Date.now();G.R.presence({a:null});clearInterval(G.tick);G.tick=setInterval(renderTimer,200)}
+  if(st.ph!="q")clearInterval(G.tick);checkRx();render()}
+function answer(k){if(!G.st||G.st.ph!="q"||G.myAns!=null)return;G.myAns=k;MQ.msPlay("lock");MQ.vib(15);
+  if(G.role=="host")collect();else G.R.presence({a:{qi:G.st.qi,k}});render()}
+function leave(){clearInterval(G.tick);clearTimeout(G.nx);clearTimeout(G.miss);clearTimeout(G.hostGone);if(G.R){G.R.leave();G.R=null}G.role=null;G.st=null;FB.revQi=-1;FB.streak=0;FB.endShown=false;RXC.seen={};rxSync()}
+
+/* ---------- العرض ---------- */
+const avatar=(nm,i)=>`<i style="background:${COLORS[i%8]}">${esc((nm||"؟").trim()[0]||"؟")}</i>`;
+function segs(){const sg=(el,opts,key)=>{el.innerHTML=opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${O[key]==v}">${l}</button>`).join("");el.onclick=e=>{const b=e.target.closest("button");if(!b)return;O[key]=+b.dataset.v;saveO();if(G.role=="host"&&G.st.ph=="lobby"){G.st.n=O.n;G.st.dur=O.dur;publish()}segs()}};
+  sg($("oSN"),[[5,"5"],[10,"10"],[15,"15"],[20,"20"]],"n");sg($("oST"),[[10,"10 ث"],[20,"20 ث"],[30,"30 ث"]],"dur");$("oPoolN").textContent=pool().length.toLocaleString("ar")}
+function renderLobby(){const st=G.st;$("oLCode").textContent=G.code;$("oHostCtl").classList.toggle("hide",G.role!="host");
+  const ids=st?Object.keys(st.nm):[];
+  $("oLPlayers").innerHTML=st?ids.map((id,i)=>`<div class="pl ${id==OID?"me":""}">${avatar(st.nm[id],i)}<span>${esc(st.nm[id])}</span>${id==st.hid?'<small>· المضيف</small>':""}${id==OID?'<small>· أنت</small>':""}</div>`).join(""):`<div style="text-align:center;color:var(--mute)">ندخل المجلس…</div>`;
+  $("oLCount").textContent=st?`${ids.length} من 12`:"";
+  $("oLWait").textContent=G.role=="player"?(st?"بانتظار المضيف يبدأ…":""):"شارك الكود أو الرابط، وكل واحد يدخل من «العب أونلاين» ← «ادخل مجلس بكود».";
+  if(G.role=="host")segs()}
+function renderTimer(){if(!G.st||G.st.ph!="q")return;feedback();const left=Math.max(0,G.st.dur-(Date.now()-G.localStart)/1000);$("oGT").textContent=Math.ceil(left);$("oGBar").style.width=(left/G.st.dur*100)+"%"}
+const CATN=c=>(MQ.CATS[c]||"");
+function render(){rxSync();if(!G.role)return;const st=G.st;queueMicrotask(feedback);
+  if(!st||st.ph=="lobby"){show("oLobby");renderLobby();return}
+  if(st.ph=="end"){show("oEnd");renderEnd();return}
+  show("oGame");const q=st.q;if(!q)return;
+  $("oGN").textContent=`${st.qi+1} / ${st.n}`;$("oGTags").innerHTML=`<span class="tg">${esc(CATN(q.cat))}</span><span class="tg">${["","سهل","متوسط","صعب"][q.d]||""} · ${PTS[q.d]||100}</span>`;$("oGQ").textContent=String(q.t);
+  const rev=st.ph=="rev"?st.rev:null,mine=G.myAns!=null?G.myAns:(rev&&rev.got?rev.got[OID]:null);
+  const pickers=k=>rev?Object.keys(rev.got).filter(id=>rev.got[id]===k).map(id=>st.nm[id]||"").filter(Boolean):[];
+  $("oGOpts").innerHTML=(q.o||[]).map((t,k)=>{let c="oop";if(rev){if(k===rev.k)c+=" ok";else if(k===mine)c+=" no"}else if(k===mine)c+=" sel";const who=pickers(k);return`<button class="${c}" data-k="${k}" ${rev||mine!=null?"disabled":""}><span class="k">${KEYS[k]}</span><span>${esc(t)}</span>${who.length?`<span class="who">${esc(who.join("، "))}</span>`:""}</button>`}).join("");
+  if(rev){$("oGT").textContent="✓";$("oGBar").style.width="0";const g=rev.gain[OID];$("oGWait").innerHTML=(mine==null?"ما لحقت تجاوب":g?`<b style="color:var(--ok);font-size:20px">صح! +${g}</b>`:`<b style="color:var(--bad);font-size:20px">خطأ</b>`)+(rev.f?`<div style="margin-top:6px;font-size:14px">هل تعلم؟ ${esc(rev.f)}</div>`:"")}
+  else{renderTimer();const n=G.role=="host"?Object.keys(G.seen).length:null;$("oGWait").textContent=mine!=null?(n!=null?`جاوب ${n} من ${Object.keys(st.nm).length}…`:"تم استلام إجابتك، بانتظار الباقين…"):""}
+  const ids=Object.keys(st.sc).sort((a,b)=>st.sc[b]-st.sc[a]),order=Object.keys(st.nm);
+  $("oGScores").innerHTML=ids.map(id=>`<div class="pl ${id==OID?"me":""} ${G.online&&!G.online.has(id)&&id!=OID?"off":""}">${avatar(st.nm[id],order.indexOf(id))}<span>${esc(st.nm[id]||"لاعب")}</span>${rev&&rev.gain[id]?`<small style="color:var(--ok)">+${rev.gain[id]}</small>`:""}<span class="sc">${Number(st.sc[id])||0}</span></div>`).join("")}
+function renderEnd(){const st=G.st,ids=Object.keys(st.sc).sort((a,b)=>st.sc[b]-st.sc[a]),order=ids.length>=3?[ids[1],ids[0],ids[2]]:ids.length==2?[ids[1],ids[0]]:ids,H=[140,100,72],nmo=Object.keys(st.nm);
+  $("oETitle").textContent=ids.length?`الفوز لـ ${st.nm[ids[0]]||"لاعب"} 🏆`:"انتهت المسابقة";
+  $("oEPod").innerHTML=order.map(id=>{const r=ids.indexOf(id);return`<div class="pd"><div style="font-weight:800">${esc(st.nm[id]||"لاعب")}</div><div style="color:var(--gold2);font-weight:800">${Number(st.sc[id])||0}</div><div class="blk" style="height:${H[r]||60}px;background:${COLORS[nmo.indexOf(id)%8]}">${r+1}</div></div>`}).join("");
+  $("oEList").innerHTML=ids.slice(3).map(id=>`<div class="pl">${avatar(st.nm[id],nmo.indexOf(id))}<span>${esc(st.nm[id]||"لاعب")}</span><span class="sc">${Number(st.sc[id])||0}</span></div>`).join("");
+  $("oAgain").classList.toggle("hide",G.role!="host")}
+
+/* ---------- ردة الفعل: صوت المجلس + وميض + اهتزاز ---------- */
+const FB={revQi:-1,streak:0,endShown:false,lastTick:-1};
+function flash(k){const f=$("oFlash");f.className="flash";void f.offsetWidth;f.className="flash "+k}
+function feedback(){const st=G.st;if(!st)return;
+  if(st.ph=="rev"&&st.rev&&st.qi!==FB.revQi){FB.revQi=st.qi;const mine=st.rev.got?st.rev.got[OID]:undefined,g=st.rev.gain&&st.rev.gain[OID],card=$("oGCard");card.classList.remove("pulse","shake");void card.offsetWidth;
+    if(g){FB.streak++;MQ.SND.ok(FB.streak);flash("ok");MQ.vib([20,40,30]);MQ.burst(60+Math.min(FB.streak,4)*25);card.classList.add("pulse");if(FB.streak>=2)setTimeout(()=>toast(FB.streak>=3?`🔥 ${FB.streak} إجابات صح ورا بعض!`:"🔥 إجابتين صح ورا بعض"),500)}
+    else{FB.streak=0;mine==null?MQ.SND.timeout():MQ.SND.no();flash("no");MQ.vib(140);card.classList.add("shake")}}
+  if(st.ph=="q"){const left=Math.ceil(st.dur-(Date.now()-G.localStart)/1000);if(left<=5&&left>0&&left!==FB.lastTick&&G.myAns==null){FB.lastTick=left;MQ.SND.tick(left<=3)}}
+  if(st.ph=="end"&&!FB.endShown){FB.endShown=true;const ids=Object.keys(st.sc).sort((a,b)=>st.sc[b]-st.sc[a]),win=ids[0]===OID;win?MQ.SND.win():MQ.msPlay("endok");if(win){MQ.burst(200);setTimeout(()=>MQ.burst(160),600)}}
+  if(st.ph=="lobby"){FB.endShown=false;FB.streak=0;FB.revQi=-1}}
+
+/* ---------- التفاعلات السريعة ---------- */
+const RX=[["clap","👏","كفو"],["fire","🔥","نار"],["lol","😂","هههه"],["wow","😮","ما توقعت"],["gl","🤝","حظ أوفر"]],RXK=Object.fromEntries(RX.map(r=>[r[0],r])),RXC={last:0,gap:1200,seen:{}};
+$("oRx").innerHTML=RX.map(([k,e,l])=>`<button data-k="${k}" aria-label="${l}" title="${l}">${e}</button>`).join("");
+function showRx(nm,k,mineF){const r=RXK[k];if(!r)return;const L=$("oRxL");if(L.childElementCount>14)L.firstElementChild.remove();const f=document.createElement("div");f.className="orxf"+(mineF?" me":"");f.style.insetInlineStart=(8+Math.random()*72)+"%";
+  const b=document.createElement("b");b.textContent=r[1];const sp=document.createElement("span");sp.textContent=(mineF?"أنت":String(nm||"لاعب").slice(0,16))+" · "+r[2];f.append(b,sp);L.appendChild(f);setTimeout(()=>f.remove(),2500)}
+function sendRx(k){const now=Date.now();if(!RXK[k]||!G.role||now-RXC.last<RXC.gap)return;RXC.last=now;showRx(me(),k,true);MQ.msPlay("rx_"+k,.9);G.R&&G.R.presence({rx:{k,t:now}});
+  [...$("oRx").children].forEach(b=>b.disabled=true);setTimeout(()=>[...$("oRx").children].forEach(b=>b.disabled=false),RXC.gap)}
+function checkRx(){if(!G.R)return;G.R.peers().forEach(p=>{if(p.sameTab)return;const pr=p.presence||{},rx=pr.rx,key=p.peer;if(!rx||typeof rx.t!="number"){if(!(key in RXC.seen))RXC.seen[key]=0;return}
+  if(!(key in RXC.seen)){RXC.seen[key]=rx.t;return}if(rx.t!==RXC.seen[key]){RXC.seen[key]=rx.t;const nm=pr.role=="h"?(pr.st&&pr.st.hn):pr.nm;showRx(nm,String(rx.k),false);MQ.msPlay("rx_"+String(rx.k),.55)}})}
+function rxSync(){const on=!!G.role&&!!G.st;$("oRx").classList.toggle("hide",!on);document.body.classList.toggle("oinroom",on)}
+$("oRx").onclick=e=>{const b=e.target.closest("button");b&&sendRx(b.dataset.k)};
+
+/* ---------- الربط بالواجهة ---------- */
+function openOnline(code){["setup","game","result"].forEach(i=>$(i).classList.add("hide"));$("online").classList.remove("hide");scrollTo(0,0);
+  if(!$("oNick").value)$("oNick").value=O.nick||MQ.tgName()||"";if(code)$("oCode").value=code;show("oHome");
+  fetch(SERVER.replace("wss:","https:").replace("/room/","/health")).then(r=>{$("oSrv").textContent=r.ok?"":"الخادم ما يرد حالياً"}).catch(()=>{$("oSrv").textContent="تأكد من اتصالك بالإنترنت"});
+  if(code&&(O.nick||MQ.tgName())){O.nick=O.nick||MQ.tgName();playerJoin(code)}}
+function closeOnline(){leave();$("online").classList.add("hide");$("setup").classList.remove("hide");scrollTo(0,0)}
+MQ.openOnline=openOnline;
+$("oHost").onclick=hostCreate;$("oJoin").onclick=()=>playerJoin();$("oCode").addEventListener("keydown",e=>{if(e.key=="Enter")playerJoin()});
+$("oStart").onclick=()=>{G.st.n=O.n;G.st.dur=O.dur;startGame()};$("oAgain").onclick=()=>{G.st.ph="lobby";G.st.qi=-1;publish()};
+$("oLeave1").onclick=()=>{leave();show("oHome")};$("oLeave2").onclick=()=>{leave();show("oHome")};$("oBack").onclick=closeOnline;
+$("oGOpts").onclick=e=>{const b=e.target.closest(".oop");if(b&&!b.disabled)answer(+b.dataset.k)};
+$("oNick").onchange=()=>{O.nick=$("oNick").value.trim().slice(0,16);saveO()};
+$("oShare").onclick=()=>{const url=MQ.joinUrl(G.code),text=`تعال العب معي «مسابقة المجلس» 🏆 كود المجلس: ${G.code}`;
+  if(navigator.share)navigator.share({title:"مسابقة المجلس",text,url}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(text+"\n"+url).then(()=>toast("انسخ الرابط ✓"),()=>toast("الكود: "+G.code));else toast("الكود: "+G.code)};
+addEventListener("keydown",e=>{if($("oGame").classList.contains("hide")||e.target.tagName=="INPUT")return;const n="1234".indexOf(e.key);if(n>=0)answer(n)});
+// فتح مباشر من رابط فيه كود: ?room=K7QA أو تيليجرام startapp
+const qp=new URLSearchParams(location.search).get("room")||MQ.tgStart();if(qp&&/^[A-Za-z0-9]{4}$/.test(qp))setTimeout(()=>openOnline(qp.toUpperCase()),300);
+window.majlisOnline={state:()=>G.st?{ph:G.st.ph,qi:G.st.qi,n:Object.keys(G.st.nm).length,role:G.role,code:G.code}:{role:G.role}};
+}
+</script>
+
 </body>
 </html>
