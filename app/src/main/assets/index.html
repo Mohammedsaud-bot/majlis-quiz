@@ -846,8 +846,8 @@ function nextQ(){G.st.qi++;G.myAns=null;
   const q=G.qs[G.st.qi];G.st.ph="q";G.st.rev=null;G.st.q={t:q.t,o:q.o,cat:q.cat,d:q.d};G.seen={};G.qStart=performance.now();G.localStart=Date.now();
   clearInterval(G.tick);G.tick=setInterval(()=>{collect();renderTimer()},200);publish()}
 function collect(){if(G.role!="host"||G.st.ph!="q")return;const L=players(),el=performance.now()-G.qStart;
-  L.forEach(p=>{if(p.a&&p.a.qi===G.st.qi&&!(p.id in G.seen)&&p.a.k>=0&&p.a.k<4)G.seen[p.id]={k:p.a.k,ms:el}});
-  if(L.every(p=>p.id in G.seen)||el>=G.st.dur*1000)reveal();else render()}
+  const before=Object.keys(G.seen).length;L.forEach(p=>{if(p.a&&p.a.qi===G.st.qi&&!(p.id in G.seen)&&p.a.k>=0&&p.a.k<4)G.seen[p.id]={k:p.a.k,ms:el}});
+  if(L.every(p=>p.id in G.seen)||el>=G.st.dur*1000)reveal();else if(Object.keys(G.seen).length!==before)render()}
 function reveal(){clearInterval(G.tick);const q=G.qs[G.st.qi],got={},gain={};
   for(const id in G.seen){const s=G.seen[id];got[id]=s.k;if(s.k===q.c){const g=scoreFor(q.d,s.ms,G.st.dur);gain[id]=g;G.st.sc[id]=(G.st.sc[id]||0)+g}}
   G.st.ph="rev";G.st.rev={k:q.c,got,gain,f:q.f.slice(0,160)};publish();clearTimeout(G.nx);G.nx=setTimeout(nextQ,4200)}
@@ -885,7 +885,7 @@ function render(){rxSync();if(!G.role)return;const st=G.st;queueMicrotask(feedba
   $("oGN").textContent=`${st.qi+1} / ${st.n}`;$("oGTags").innerHTML=`<span class="tg">${esc(CATN(q.cat))}</span><span class="tg">${["","سهل","متوسط","صعب"][q.d]||""} · ${PTS[q.d]||100}</span>`;$("oGQ").textContent=String(q.t);
   const rev=st.ph=="rev"?st.rev:null,mine=G.myAns!=null?G.myAns:(rev&&rev.got?rev.got[OID]:null);
   const pickers=k=>rev?Object.keys(rev.got).filter(id=>rev.got[id]===k).map(id=>st.nm[id]||"").filter(Boolean):[];
-  $("oGOpts").innerHTML=(q.o||[]).map((t,k)=>{let c="oop";if(rev){if(k===rev.k)c+=" ok";else if(k===mine)c+=" no"}else if(k===mine)c+=" sel";const who=pickers(k);return`<button class="${c}" data-k="${k}" ${rev||mine!=null?"disabled":""}><span class="k">${KEYS[k]}</span><span>${esc(t)}</span>${who.length?`<span class="who">${esc(who.join("، "))}</span>`:""}</button>`}).join("");
+  {const ok=st.qi+"|"+st.ph+"|"+mine+"|"+(rev?JSON.stringify(rev.got):"");if(G.optKey!==ok){G.optKey=ok;$("oGOpts").innerHTML=(q.o||[]).map((t,k)=>{let c="oop";if(rev){if(k===rev.k)c+=" ok";else if(k===mine)c+=" no"}else if(k===mine)c+=" sel";const who=pickers(k);return`<button class="${c}" data-k="${k}" ${rev||mine!=null?"disabled":""}><span class="k">${KEYS[k]}</span><span>${esc(t)}</span>${who.length?`<span class="who">${esc(who.join("، "))}</span>`:""}</button>`}).join("");}}
   if(rev){$("oGT").textContent="✓";$("oGBar").style.width="0";const g=rev.gain[OID];$("oGWait").innerHTML=(mine==null?"ما لحقت تجاوب":g?`<b style="color:var(--ok);font-size:20px">صح! +${g}</b>`:`<b style="color:var(--bad);font-size:20px">خطأ</b>`)+(rev.f?`<div style="margin-top:6px;font-size:14px">هل تعلم؟ ${esc(rev.f)}</div>`:"")}
   else{renderTimer();const n=G.role=="host"?Object.keys(G.seen).length:null;$("oGWait").textContent=mine!=null?(n!=null?`جاوب ${n} من ${Object.keys(st.nm).length}…`:"تم استلام إجابتك، بانتظار الباقين…"):""}
   const ids=Object.keys(st.sc).sort((a,b)=>st.sc[b]-st.sc[a]),order=Object.keys(st.nm);
