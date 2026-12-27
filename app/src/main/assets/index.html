@@ -659,7 +659,7 @@ $("startBtn").onclick=start;
 window.MQ={get RAW(){return RAW},S,CATS,SND,esc,msPlay:(k,v)=>msPlay(k,v),burst:n=>burst(n),vib:p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}},
   tgName:()=>{try{const w=tgApp(),u=w&&w.initDataUnsafe&&w.initDataUnsafe.user;return u&&u.first_name?u.first_name.slice(0,16):""}catch(e){return""}},
   tgStart:()=>{try{const w=tgApp();return w&&w.initDataUnsafe&&w.initDataUnsafe.start_param||""}catch(e){return""}},
-  joinUrl:c=>(/^https?:/.test(location.protocol)?location.origin+location.pathname:"https://mohammedsaud-bot.github.io/majlis-quiz/")+"?room="+c};
+  joinUrl:c=>(/^https?:/.test(location.protocol)?location.origin+location.pathname:"https://majlis-rooms.njo010om.workers.dev/")+"?room="+c};
 $("onlineBtn").onclick=()=>MQ.openOnline&&MQ.openOnline();$("againBtn").onclick=start;$("homeBtn").onclick=()=>{renderSetup();show("setup")};
 $("muteBtn").onclick=()=>{muted=!muted;$("muteBtn").textContent=muted?"✕♪":"♪";$("muteBtn").setAttribute("aria-label",muted?"تشغيل الصوت":"كتم الصوت")};
 $("pauseBtn").onclick=()=>{if(!G||G.phase=="done")return;G.paused=!G.paused;$("pauseBtn").textContent=G.paused?"▶":"II";$("qcard").style.filter=G.paused?"blur(8px)":"";$("opts").style.visibility=G.paused?"hidden":""};

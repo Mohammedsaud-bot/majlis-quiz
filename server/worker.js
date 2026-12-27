@@ -1,7 +1,8 @@
 // خادم غرف «مسابقة المجلس»: كل غرفة Durable Object يربط اللاعبين عبر WebSocket.
 // الخادم وسيط بسيط: يحفظ "حضور" كل لاعب (presence) ويرسل القائمة كاملة للكل عند أي تغيير.
 // منطق اللعبة كله عند المضيف (مرجع الحالة)، والخادم ما يعرف الإجابات.
-const ORIGINS = ["https://mohammedsaud-bot.github.io", "null"];
+const GAME_SRC = "https://raw.githubusercontent.com/Mohammedsaud-bot/majlis-quiz/main/app/src/main/assets/index.html";
+const ORIGINS = ["https://mohammedsaud-bot.github.io", "https://majlis-rooms.njo010om.workers.dev", "null"];
 const MAX_PEERS = 12, MAX_PRESENCE = 4500, MAX_MSG = 6000;
 
 export class Room {
@@ -51,7 +52,12 @@ export class Room {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname === "/" || url.pathname === "/health") return new Response("majlis-rooms ok", { headers: { "access-control-allow-origin": "*" } });
+    if (url.pathname === "/" || url.pathname === "/index.html") {
+      const r = await fetch(GAME_SRC, { cf: { cacheTtl: 120, cacheEverything: true } });
+      if (!r.ok) return new Response("تعذر تحميل اللعبة، جرّب بعد شوي", { status: 502, headers: { "content-type": "text/plain; charset=utf-8" } });
+      return new Response(r.body, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=60", "x-content-type-options": "nosniff" } });
+    }
+    if (url.pathname === "/health") return new Response("majlis-rooms ok", { headers: { "access-control-allow-origin": "*" } });
     const m = url.pathname.match(/^\/room\/([a-z0-9]{4})$/);
     if (!m) return new Response("not found", { status: 404 });
     const origin = req.headers.get("Origin") || "null";
