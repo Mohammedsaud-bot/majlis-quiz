@@ -303,6 +303,8 @@ renderSetup();
 
 /* ---------- telegram ---------- */
 const tgApp=()=>{const w=window.Telegram&&window.Telegram.WebApp;return w&&w.initData!==undefined&&w.platform&&w.platform!="unknown"?w:null};
+/* السماح بتدوير الشاشة: نفك أي قفل من تليقرام أو من المتصفح */
+(function freeRotate(){const go=()=>{try{const t=tgApp();t&&t.unlockOrientation&&t.unlockOrientation()}catch(e){}try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}};go();setTimeout(go,800);addEventListener("load",go)})();
 const haptic=t=>{try{const w=tgApp();w&&w.HapticFeedback&&w.HapticFeedback.notificationOccurred(t)}catch(e){}};
 window.tgInit=()=>{try{const w=tgApp();if(!w)return;w.ready();w.expand();w.setHeaderColor&&w.setHeaderColor("#0c1d18");w.setBackgroundColor&&w.setBackgroundColor("#0c1d18");
   const u=w.initDataUnsafe&&w.initDataUnsafe.user;if(u&&u.first_name&&S.teams==1&&S.names[0]==DEF[0]){S.names[0]=u.first_name.slice(0,16);renderNames()}}catch(e){}};
