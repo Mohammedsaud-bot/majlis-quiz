@@ -956,5 +956,44 @@ window.majlisOnline={state:()=>G.st?{ph:G.st.ph,qi:G.st.qi,n:Object.keys(G.st.nm
 }
 </script>
 
+
+<style id="desk">
+/* وضع الكمبيوتر والتابلت بالعرض: السؤال والخيارات يمين، الفرق والوقت والوسائل يسار، والكل في شاشة وحدة بدون نزول */
+@media (min-width:900px) and (orientation:landscape){
+  #game.wrap{max-width:1320px;padding:14px 28px 18px;display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,27vw,380px);column-gap:28px;
+    grid-template-rows:auto auto auto auto auto auto;align-content:start}
+  #game .stage{display:contents}
+  #game .top{grid-column:1/-1;grid-row:1}
+  #game .prog{grid-column:1/-1;grid-row:2;margin:10px 0 16px}
+  #game .qcard{grid-column:1;grid-row:4;padding:26px 30px 30px;display:flex;flex-direction:column;justify-content:center;min-height:clamp(150px,26vh,260px)}
+  #game #qtext{font-size:clamp(26px,2.6vw,40px);line-height:1.45}
+  #game .opts{grid-column:1;grid-row:5;margin-top:16px;gap:14px}
+  #game .op{min-height:clamp(64px,10vh,88px);font-size:clamp(18px,1.6vw,24px);padding:12px 18px}
+  #game .op .k{width:40px;height:40px;font-size:18px}
+  #game #after{grid-column:1;grid-row:6}
+  #game .board{grid-column:2;grid-row:3/6;grid-template-columns:1fr;align-content:start;gap:10px}
+  #game .tm{padding:10px 16px}
+  #game .tm.on{transform:translateX(-4px)}
+  #game .tm .sc{font-size:32px}
+  #game .timer{grid-column:1;grid-row:3;margin:0 0 12px}
+  #game .life{grid-column:2;grid-row:6;align-self:start;justify-content:stretch;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  #game .life button{width:100%}
+  /* أونلاين: السؤال يمين والترتيب يسار */
+  #online.wrap{max-width:1280px}
+  #online #oGame:not(.hide){display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,25vw,340px);column-gap:24px;align-items:start}
+  #online #oGame #oGCard{grid-column:1;grid-row:1/4}
+  #online #oGame .lbl{grid-column:2;grid-row:1;margin-top:0}
+  #online #oGame #oGScores{grid-column:2;grid-row:2}
+  #online #oGame #oNet2{grid-column:1/-1}
+  #online #oGame .qt{font-size:clamp(24px,2.4vw,36px)}
+  #online #oGame .oop{min-height:clamp(64px,10vh,84px);font-size:clamp(18px,1.5vw,22px)}
+}
+@media (min-width:900px) and (orientation:landscape) and (max-height:620px){
+  #game .qcard{min-height:0;padding:18px 24px}
+  #game #qtext{font-size:clamp(22px,2.2vw,30px)}
+  #game .op{min-height:56px}
+  #game .timer svg{width:48px;height:48px}
+}
+</style>
 </body>
 </html>
